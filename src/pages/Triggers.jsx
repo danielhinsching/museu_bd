@@ -218,8 +218,7 @@ export default function Triggers() {
             <div className="aviso aviso-erro" role="alert">
               <strong>Não foi possível ler o banco.</strong> {erroLeitura.message}
               <br />
-              Rode <code>supabase/05_demo_triggers.sql</code> no SQL Editor (ou o <code>db_museu_postgres.sql</code>{' '}
-              completo).
+              Rode a parte <code>supabase/05_pagina_triggers_ao_vivo.sql</code> no SQL Editor.
             </div>
           )}
 

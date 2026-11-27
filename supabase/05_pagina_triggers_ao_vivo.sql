@@ -1,11 +1,13 @@
 -- =====================================================================
--- Demonstracao dos triggers pelo site (pagina "Triggers ao vivo")
--- Rodar DEPOIS de 03_regras_views.sql. Pode rodar sozinho, sem apagar nada.
+-- PARTE 5 DE 5 - PAGINA "TRIGGERS AO VIVO"
+-- Projeto BD Museu (PostgreSQL / Supabase)
 --
--- O site usa a chave publica, que so le. Para ele poder disparar os
--- triggers, estas funcoes fazem o INSERT / UPDATE / DELETE em
--- uso_material_restauracao, sempre e somente na restauracao 3 (a mesma
--- do roteiro 01_demonstracao.sql). Os triggers disparam normalmente.
+-- Function fn_situacao_estoque e sp_materiais_fornecedor (Seminario 1),
+-- e as funcoes que o site chama para disparar os triggers.
+-- O site usa a chave publica, que so le; estas funcoes fazem o INSERT,
+-- UPDATE e DELETE em uso_material_restauracao, sempre e somente na
+-- restauracao 3 (a mesma do roteiro). Os triggers disparam normalmente.
+-- Rodar depois das partes 3 e 4. Pode rodar de novo sem apagar nada.
 -- =====================================================================
 
 -- ------------------------------------------------------------------

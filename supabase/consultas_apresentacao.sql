@@ -1,5 +1,6 @@
 -- =====================================================================
--- Consultas para demonstrar na apresentacao (rodar no SQL Editor)
+-- EXTRA - Consultas para demonstrar na apresentacao (SQL Editor)
+-- NAO rodar o arquivo inteiro: selecione um bloco e clique em Run.
 -- =====================================================================
 
 -- 1. Materiais de restauro abaixo do estoque minimo (o que precisa comprar)

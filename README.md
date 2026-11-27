@@ -9,19 +9,21 @@ Supabase, que alimenta um site de visualização publicado na Vercel.
 |---|---|
 | `mysql/db_museu_mysql.sql` | Script original em MySQL/MariaDB (18 tabelas, 55 registros cada) |
 | `mysql/triggers_seminario2.sql` | Os 4 triggers do Seminário 2 (Restauro Automático) em MySQL |
-| `supabase/db_museu_postgres.sql` | Tudo em um arquivo só para colar no SQL Editor do Supabase |
-| `supabase/01_schema.sql` | Tipos, tabelas, chaves e restrições em PostgreSQL |
-| `supabase/02_dados.sql` | Os mesmos dados do script MySQL |
-| `supabase/03_regras_views.sql` | Trigger de baixa de estoque, views do site e permissões (RLS) |
-| `supabase/05_demo_triggers.sql` | Funções da página "Triggers ao vivo" e a `fn_situacao_estoque` (já incluído no arquivo único) |
-| `supabase/04_consultas_apresentacao.sql` | Consultas e testes para demonstrar na apresentação |
+| `supabase/01_tabelas.sql` | Parte 1: tipos e as 18 tabelas, com chaves e restrições (zera o banco) |
+| `supabase/02_dados.sql` | Parte 2: os mesmos dados do script MySQL |
+| `supabase/03_triggers.sql` | Parte 3: os 4 triggers do Seminário 2 |
+| `supabase/04_views_e_permissoes.sql` | Parte 4: views do site e permissões (RLS somente leitura) |
+| `supabase/05_pagina_triggers_ao_vivo.sql` | Parte 5: `fn_situacao_estoque`, `sp_materiais_fornecedor` e as funções da página "Triggers ao vivo" |
+| `supabase/db_museu_postgres.sql` | As 5 partes juntas num arquivo só |
+| `supabase/consultas_apresentacao.sql` | Consultas e testes para rodar bloco a bloco na apresentação |
 | `src/` | Site (React + Vite + supabase-js), uma aplicação só, sem backend |
 
 ## 1. Criar o banco no Supabase
 
 1. Crie um projeto em [supabase.com](https://supabase.com).
-2. Abra **SQL Editor**, cole o conteúdo de `supabase/db_museu_postgres.sql` e clique em **Run**.
-   O script apaga e recria tudo, então pode rodar de novo quando quiser voltar ao estado inicial.
+2. Abra **SQL Editor** e rode as partes **na ordem**, uma por aba: `01_tabelas`, `02_dados`, `03_triggers`,
+   `04_views_e_permissoes` e `05_pagina_triggers_ao_vivo`. Ou rode só o `db_museu_postgres.sql`, que é tudo junto.
+   A parte 1 apaga e recria as tabelas: depois dela, rode de novo as partes 2 a 5.
 3. Confira em **Table Editor**: 18 tabelas com 55 linhas cada.
 
 ## 2. Rodar o site no computador
@@ -56,7 +58,7 @@ Os valores do `.env` ficam no Supabase em **Project Settings → API**: a *Proje
 ## Por que PostgreSQL se a disciplina é MySQL?
 
 O Supabase só oferece PostgreSQL, e ele dá a API que o site usa sem precisar escrever um backend. O modelo é o
-mesmo; as diferenças de sintaxe estão na tela "O banco de dados" e no começo de `supabase/01_schema.sql`.
+mesmo; as diferenças de sintaxe estão na tela "O banco de dados" e no começo de `supabase/01_tabelas.sql`.
 
 | MySQL | PostgreSQL |
 |---|---|

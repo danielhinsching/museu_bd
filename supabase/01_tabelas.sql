@@ -1,18 +1,19 @@
 -- =====================================================================
--- Projeto Banco de Dados II - Fluxo de um Museu
--- Versao PostgreSQL (Supabase) - adaptada do script original em MySQL
--- (mysql/db_museu_mysql.sql). Mesmas tabelas, colunas, chaves e dados.
+-- PARTE 1 DE 5 - TABELAS
+-- Projeto BD Museu (PostgreSQL / Supabase)
 --
--- Principais adaptacoes MySQL -> PostgreSQL:
---   * AUTO_INCREMENT              -> GENERATED ALWAYS AS IDENTITY
---   * ENUM(...) na coluna         -> CREATE TYPE ... AS ENUM (tipo reutilizavel)
---   * REGEXP                      -> operador ~
---   * CREATE SCHEMA / USE         -> schema public (padrao do Supabase)
---   * Trigger XOR da Restauracao  -> CHECK constraint (o Postgres permite CHECK
---                                    em coluna com FK ON DELETE SET NULL; o
---                                    MariaDB nao permitia)
---   * BOOLEAN 1/0 nos INSERTs     -> true/false
---   * Nomes de tabela             -> minusculos (Postgres converte nomes sem aspas)
+-- Cria os tipos ENUM e as 18 tabelas, com chaves e restricoes.
+-- ATENCAO: apaga tudo antes de criar. Rodar a parte 1 de novo zera o banco,
+-- e depois e preciso rodar as partes 2, 3, 4 e 5 de novo, nessa ordem.
+-- 
+-- Adaptacoes MySQL -> PostgreSQL:
+--   AUTO_INCREMENT              -> GENERATED ALWAYS AS IDENTITY
+--   ENUM(...) na coluna         -> CREATE TYPE ... AS ENUM
+--   REGEXP                      -> operador ~
+--   CREATE SCHEMA / USE         -> schema public (padrao do Supabase)
+--   2 triggers XOR (Restauracao) -> CHECK ck_restauracao_xor
+--   DATETIME                    -> TIMESTAMP
+--   nomes de tabela             -> minusculos (Postgres converte nomes sem aspas)
 -- =====================================================================
 
 -- Permite rodar o script de novo do zero
@@ -24,6 +25,7 @@ DROP TABLE IF EXISTS ingresso, uso_material_restauracao, restauracao,
 DROP TYPE IF EXISTS status_conservacao_obra, tipo_posse_obra, situacao_obra,
     tipo_exposicao, tipo_equipamento, estado_equipamento, tipo_movimento_emprestimo,
     tipo_ingresso CASCADE;
+DROP FUNCTION IF EXISTS fn_baixa_estoque_material();  -- versao antiga do trigger de estoque
 
 -- ------------------------------------------------------------------
 -- Tipos enumerados (no MySQL eram ENUM declarados dentro da coluna)

@@ -1,21 +1,24 @@
--- Arquivo unico para colar no SQL Editor do Supabase (= 01 + 02 + 03 + 05). Gerado a partir dos arquivos separados.
+-- ARQUIVO UNICO = partes 1 a 5 em sequencia. Use este OU as 5 partes separadas.
+-- Rodar tudo de uma vez zera o banco e recria tudo.
 
--- >>>>> 01_schema.sql
+
+-- >>>>>>>>>> 01_tabelas.sql
 -- =====================================================================
--- Projeto Banco de Dados II - Fluxo de um Museu
--- Versao PostgreSQL (Supabase) - adaptada do script original em MySQL
--- (mysql/db_museu_mysql.sql). Mesmas tabelas, colunas, chaves e dados.
+-- PARTE 1 DE 5 - TABELAS
+-- Projeto BD Museu (PostgreSQL / Supabase)
 --
--- Principais adaptacoes MySQL -> PostgreSQL:
---   * AUTO_INCREMENT              -> GENERATED ALWAYS AS IDENTITY
---   * ENUM(...) na coluna         -> CREATE TYPE ... AS ENUM (tipo reutilizavel)
---   * REGEXP                      -> operador ~
---   * CREATE SCHEMA / USE         -> schema public (padrao do Supabase)
---   * Trigger XOR da Restauracao  -> CHECK constraint (o Postgres permite CHECK
---                                    em coluna com FK ON DELETE SET NULL; o
---                                    MariaDB nao permitia)
---   * BOOLEAN 1/0 nos INSERTs     -> true/false
---   * Nomes de tabela             -> minusculos (Postgres converte nomes sem aspas)
+-- Cria os tipos ENUM e as 18 tabelas, com chaves e restricoes.
+-- ATENCAO: apaga tudo antes de criar. Rodar a parte 1 de novo zera o banco,
+-- e depois e preciso rodar as partes 2, 3, 4 e 5 de novo, nessa ordem.
+-- 
+-- Adaptacoes MySQL -> PostgreSQL:
+--   AUTO_INCREMENT              -> GENERATED ALWAYS AS IDENTITY
+--   ENUM(...) na coluna         -> CREATE TYPE ... AS ENUM
+--   REGEXP                      -> operador ~
+--   CREATE SCHEMA / USE         -> schema public (padrao do Supabase)
+--   2 triggers XOR (Restauracao) -> CHECK ck_restauracao_xor
+--   DATETIME                    -> TIMESTAMP
+--   nomes de tabela             -> minusculos (Postgres converte nomes sem aspas)
 -- =====================================================================
 
 -- Permite rodar o script de novo do zero
@@ -27,6 +30,7 @@ DROP TABLE IF EXISTS ingresso, uso_material_restauracao, restauracao,
 DROP TYPE IF EXISTS status_conservacao_obra, tipo_posse_obra, situacao_obra,
     tipo_exposicao, tipo_equipamento, estado_equipamento, tipo_movimento_emprestimo,
     tipo_ingresso CASCADE;
+DROP FUNCTION IF EXISTS fn_baixa_estoque_material();  -- versao antiga do trigger de estoque
 
 -- ------------------------------------------------------------------
 -- Tipos enumerados (no MySQL eram ENUM declarados dentro da coluna)
@@ -269,9 +273,17 @@ CREATE INDEX idx_emprestimo_datas  ON emprestimo_acervo(data_inicio, data_fim);
 CREATE INDEX idx_material_nome     ON material_insumo(nome);
 CREATE INDEX idx_equipamento_tipo  ON equipamento_expositivo(tipo);
 
--- >>>>> 02_dados.sql
--- Dados de exemplo (mesmos 55 registros por tabela do script MySQL original).
--- Unica mudanca: Funcionario.ativo 1/0 -> true/false e nomes de tabela em minusculo.
+
+-- >>>>>>>>>> 02_dados.sql
+-- =====================================================================
+-- PARTE 2 DE 5 - DADOS
+-- Projeto BD Museu (PostgreSQL / Supabase)
+--
+-- Os mesmos 55 registros por tabela do script MySQL original (990 no total).
+-- Unica mudanca: Funcionario.ativo 1/0 -> true/false.
+-- Rodar depois da parte 1.
+-- =====================================================================
+
 BEGIN;
 
 -- ================= Categoria =================
@@ -1301,30 +1313,25 @@ INSERT INTO ingresso (id_exposicao, data_hora_visita, tipo, valor) VALUES (41, '
 INSERT INTO ingresso (id_exposicao, data_hora_visita, tipo, valor) VALUES (33, '2023-10-03 16:00:00', 'Idoso', 0.0);
 COMMIT;
 
--- >>>>> 03_regras_views.sql
--- =====================================================================
--- Regras de estoque, views para o site e permissoes (RLS)
--- Rodar DEPOIS de 01_schema.sql e 02_dados.sql.
--- =====================================================================
 
--- ------------------------------------------------------------------
--- 1. Triggers do Seminario 2 ("Restauro Automatico")
---    Os mesmos 4 triggers apresentados em MySQL, com os mesmos nomes,
---    regras e mensagens. No PostgreSQL cada trigger chama uma funcao
---    plpgsql (RETURNS trigger) em vez de ter o corpo BEGIN...END direto.
+-- >>>>>>>>>> 03_triggers.sql
+-- =====================================================================
+-- PARTE 3 DE 5 - TRIGGERS (Seminario 2 - Restauro Automatico)
+-- Projeto BD Museu (PostgreSQL / Supabase)
 --
---    1. trg_uso_bi_validar_estoque  BEFORE INSERT  valida o consumo
---    2. trg_uso_ai_baixar_estoque   AFTER INSERT   baixa o estoque
---    3. trg_uso_au_ajustar_estoque  AFTER UPDATE   ajusta pela diferenca
---    4. trg_uso_ad_repor_estoque    AFTER DELETE   repoe o material
---
---    Criados depois da carga de dados: os 55 usos ja cadastrados nao
---    sao descontados do estoque (igual ao MySQL).
--- ------------------------------------------------------------------
-
--- versao antiga (um trigger so), caso o script ja tenha rodado antes
-DROP TRIGGER IF EXISTS trg_baixa_estoque_material ON uso_material_restauracao;
-DROP FUNCTION IF EXISTS fn_baixa_estoque_material();
+-- Os 4 triggers de Uso_Material_Restauracao, com os mesmos nomes, regras
+-- e mensagens da versao MySQL (mysql/triggers_seminario2.sql).
+-- 
+--   1. trg_uso_bi_validar_estoque  BEFORE INSERT  valida o consumo
+--   2. trg_uso_ai_baixar_estoque   AFTER INSERT   baixa o estoque
+--   3. trg_uso_au_ajustar_estoque  AFTER UPDATE   ajusta pela diferenca
+--   4. trg_uso_ad_repor_estoque    AFTER DELETE   repoe o material
+-- 
+-- No PostgreSQL o corpo de cada trigger fica numa funcao plpgsql
+-- (RETURNS trigger), e SIGNAL SQLSTATE vira RAISE EXCEPTION.
+-- Rodar depois da parte 2: assim os 55 usos ja cadastrados nao sao
+-- descontados do estoque (igual ao MySQL). Pode rodar de novo sem apagar nada.
+-- =====================================================================
 
 -- Trigger 1 - BEFORE INSERT: valida o consumo antes de gravar
 CREATE OR REPLACE FUNCTION fn_uso_bi_validar_estoque()
@@ -1428,8 +1435,20 @@ CREATE TRIGGER trg_uso_ad_repor_estoque
 AFTER DELETE ON uso_material_restauracao
 FOR EACH ROW EXECUTE FUNCTION fn_uso_ad_repor_estoque();
 
+
+-- >>>>>>>>>> 04_views_e_permissoes.sql
+-- =====================================================================
+-- PARTE 4 DE 5 - VIEWS E PERMISSOES
+-- Projeto BD Museu (PostgreSQL / Supabase)
+--
+-- Views que o site consulta (resumo, estoque de materiais e equipamentos,
+-- obras, exposicoes, restauracoes e alertas) e a seguranca (RLS):
+-- a chave publica do site so le, e nao le o CPF dos funcionarios.
+-- Rodar depois da parte 2. Pode rodar de novo sem apagar nada.
+-- =====================================================================
+
 -- ------------------------------------------------------------------
--- 2. Views usadas pelo site
+-- 1. Views usadas pelo site
 --    security_invoker = true: a view respeita o RLS de quem consulta.
 -- ------------------------------------------------------------------
 
@@ -1589,7 +1608,7 @@ SELECT
   (SELECT COALESCE(SUM(valor), 0) FROM ingresso)                                 AS receita_ingressos;
 
 -- ------------------------------------------------------------------
--- 3. Seguranca: RLS ligado, com leitura publica e nenhuma escrita.
+-- 2. Seguranca: RLS ligado, com leitura publica e nenhuma escrita.
 --    O site usa a chave publica (anon) do Supabase, entao ele so
 --    consegue ler. Escrita fica para o SQL Editor / service role.
 -- ------------------------------------------------------------------
@@ -1616,15 +1635,18 @@ GRANT SELECT (id_funcionario, id_cargo, nome, data_admissao, data_demissao, ativ
 GRANT SELECT ON vw_obras, vw_estoque_materiais, vw_estoque_equipamentos, vw_exposicoes,
                 vw_restauracoes, vw_alertas, vw_resumo TO anon, authenticated;
 
--- >>>>> 05_demo_triggers.sql
+
+-- >>>>>>>>>> 05_pagina_triggers_ao_vivo.sql
 -- =====================================================================
--- Demonstracao dos triggers pelo site (pagina "Triggers ao vivo")
--- Rodar DEPOIS de 03_regras_views.sql. Pode rodar sozinho, sem apagar nada.
+-- PARTE 5 DE 5 - PAGINA "TRIGGERS AO VIVO"
+-- Projeto BD Museu (PostgreSQL / Supabase)
 --
--- O site usa a chave publica, que so le. Para ele poder disparar os
--- triggers, estas funcoes fazem o INSERT / UPDATE / DELETE em
--- uso_material_restauracao, sempre e somente na restauracao 3 (a mesma
--- do roteiro 01_demonstracao.sql). Os triggers disparam normalmente.
+-- Function fn_situacao_estoque e sp_materiais_fornecedor (Seminario 1),
+-- e as funcoes que o site chama para disparar os triggers.
+-- O site usa a chave publica, que so le; estas funcoes fazem o INSERT,
+-- UPDATE e DELETE em uso_material_restauracao, sempre e somente na
+-- restauracao 3 (a mesma do roteiro). Os triggers disparam normalmente.
+-- Rodar depois das partes 3 e 4. Pode rodar de novo sem apagar nada.
 -- =====================================================================
 
 -- ------------------------------------------------------------------

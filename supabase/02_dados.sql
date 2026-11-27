@@ -1,5 +1,12 @@
--- Dados de exemplo (mesmos 55 registros por tabela do script MySQL original).
--- Unica mudanca: Funcionario.ativo 1/0 -> true/false e nomes de tabela em minusculo.
+-- =====================================================================
+-- PARTE 2 DE 5 - DADOS
+-- Projeto BD Museu (PostgreSQL / Supabase)
+--
+-- Os mesmos 55 registros por tabela do script MySQL original (990 no total).
+-- Unica mudanca: Funcionario.ativo 1/0 -> true/false.
+-- Rodar depois da parte 1.
+-- =====================================================================
+
 BEGIN;
 
 -- ================= Categoria =================
