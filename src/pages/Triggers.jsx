@@ -225,6 +225,15 @@ export default function Triggers() {
 
           {m && (
             <>
+              {log[0] && !log[0].externo && (
+                <div key={log[0].id} className={`ultimo ${log[0].ok ? 'ultimo-ok' : 'ultimo-erro'}`} role="status">
+                  <span className="ultimo-titulo">
+                    {log[0].ok ? 'Operação aceita' : 'O trigger recusou a operação'}
+                  </span>
+                  <span className="ultimo-msg">{log[0].mensagem}</span>
+                  <span className="secundario">{log[0].trigger}</span>
+                </div>
+              )}
               <div className="estoque-grande">
                 <span className="estoque-rotulo">Estoque de {m.nome}</span>
                 <span className="estoque-valor">

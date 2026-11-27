@@ -269,11 +269,19 @@ button { font: inherit; color: inherit; }
 .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; align-items: start; margin-bottom: 1.6rem; }
 .demo > * { min-width: 0; }
 .demo-estado {
+  max-height: calc(100vh - 2rem); overflow: auto;
   position: sticky; top: 1rem; background: var(--folha); border: 1px solid var(--linha);
   border-top: 6px solid var(--parede); border-radius: 6px; padding: 1.2rem 1.3rem 1.3rem;
 }
 .demo-estado-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1rem; }
 .demo-estado h2 { font-size: var(--t2); }
+.ultimo { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.7rem 0.9rem; border-radius: 4px; border-left: 4px solid; margin-bottom: 1rem; animation: aparecer 0.25s ease-out; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(-4px); } }
+.ultimo-ok { border-color: var(--ok); background: #e8f0e9; }
+.ultimo-erro { border-color: var(--critico); background: #f7e9e6; }
+.ultimo-titulo { font-size: var(--t-1); font-weight: 600; color: var(--tinta-2); }
+.ultimo-erro .ultimo-msg { color: var(--critico); }
+.ultimo-msg { font-weight: 600; }
 .estoque-grande { display: flex; flex-direction: column; gap: 0.2rem; padding-bottom: 1rem; border-bottom: 1px solid var(--linha); margin-bottom: 0.4rem; }
 .estoque-rotulo { color: var(--tinta-2); font-size: var(--t-1); }
 .estoque-valor { display: flex; align-items: baseline; gap: 0.8rem; flex-wrap: wrap; }
@@ -334,7 +342,7 @@ button { font: inherit; color: inherit; }
 @media (max-width: 1000px) {
   .duas-colunas { grid-template-columns: 1fr; }
   .demo { grid-template-columns: 1fr; }
-  .demo-estado { position: static; }
+  .demo-estado { position: static; max-height: none; }
   .indicadores { grid-template-columns: repeat(2, 1fr); }
   .triggers { grid-template-columns: repeat(2, 1fr); }
   .exposicao { grid-template-columns: 1fr; gap: 0.6rem; }
