@@ -7,6 +7,7 @@ import Acervo from './pages/Acervo.jsx'
 import Exposicoes from './pages/Exposicoes.jsx'
 import Alertas from './pages/Alertas.jsx'
 import Banco from './pages/Banco.jsx'
+import Triggers from './pages/Triggers.jsx'
 
 const PAGINAS = [
   ['painel', 'Painel', Painel],
@@ -15,6 +16,7 @@ const PAGINAS = [
   ['acervo', 'Acervo', Acervo],
   ['exposicoes', 'Exposições', Exposicoes],
   ['alertas', 'Alertas', Alertas],
+  ['triggers', 'Triggers ao vivo', Triggers],
   ['banco', 'O banco de dados', Banco],
 ]
 

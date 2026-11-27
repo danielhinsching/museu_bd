@@ -13,6 +13,7 @@ Supabase, que alimenta um site de visualização publicado na Vercel.
 | `supabase/01_schema.sql` | Tipos, tabelas, chaves e restrições em PostgreSQL |
 | `supabase/02_dados.sql` | Os mesmos dados do script MySQL |
 | `supabase/03_regras_views.sql` | Trigger de baixa de estoque, views do site e permissões (RLS) |
+| `supabase/05_demo_triggers.sql` | Funções da página "Triggers ao vivo" e a `fn_situacao_estoque` (já incluído no arquivo único) |
 | `supabase/04_consultas_apresentacao.sql` | Consultas e testes para demonstrar na apresentação |
 | `src/` | Site (React + Vite + supabase-js), uma aplicação só, sem backend |
 
@@ -49,6 +50,7 @@ Os valores do `.env` ficam no Supabase em **Project Settings → API**: a *Proje
 - **Acervo**: busca e filtro das obras; cada obra abre uma ficha com o histórico de restaurações, empréstimos e exposições.
 - **Exposições**: em cartaz, agendadas e encerradas, com salas, obras, equipamentos e ingressos.
 - **Alertas**: estoque abaixo do mínimo, alocações maiores que o estoque e registros inconsistentes do acervo.
+- **Triggers ao vivo**: roda o roteiro do Seminário 2 (material 8, restauração 3) com botões; os triggers disparam no banco e a tabela muda na tela. Mudanças feitas no SQL Editor também aparecem.
 - **O banco de dados**: tabelas por área, regras garantidas pelo banco e as adaptações MySQL → PostgreSQL.
 
 ## Por que PostgreSQL se a disciplina é MySQL?
