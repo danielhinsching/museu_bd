@@ -27,6 +27,24 @@ const lerHash = () => {
 
 export default function App() {
   const [pagina, setPagina] = useState(lerHash)
+  const [recolhida, setRecolhida] = useState(() => {
+    try {
+      return localStorage.getItem('lateral-recolhida') === '1'
+    } catch {
+      return false
+    }
+  })
+
+  const alternarLateral = () => {
+    setRecolhida((r) => {
+      try {
+        localStorage.setItem('lateral-recolhida', r ? '0' : '1')
+      } catch {
+        /* sem armazenamento: só não lembra a escolha */
+      }
+      return !r
+    })
+  }
 
   useEffect(() => {
     const ouvir = () => setPagina(lerHash())
@@ -42,14 +60,31 @@ export default function App() {
   const Atual = PAGINAS.find(([id]) => id === pagina)[2]
 
   return (
-    <div className="app">
+    <div className={`app ${recolhida ? 'app-recolhida' : ''}`}>
       <a className="pular" href="#conteudo">Pular para o conteúdo</a>
       <aside className="lateral">
+        <button
+          type="button"
+          className="recolher"
+          onClick={alternarLateral}
+          aria-expanded={!recolhida}
+          aria-controls="menu-lateral"
+          aria-label={recolhida ? 'Mostrar menu' : 'Recolher menu'}
+          title={recolhida ? 'Mostrar menu' : 'Recolher menu'}
+        >
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+            {recolhida ? (
+              <path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            ) : (
+              <path d="M13 4l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            )}
+          </svg>
+        </button>
         <div className="marca-museu">
           <span className="marca-nome">Reserva Técnica</span>
           <span className="marca-sub">Estoque e acervo do museu</span>
         </div>
-        <nav aria-label="Seções">
+        <nav aria-label="Seções" id="menu-lateral">
           <ul>
             {PAGINAS.map(([id, nome]) => (
               <li key={id}>

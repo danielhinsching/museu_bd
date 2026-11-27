@@ -52,6 +52,19 @@ button { font: inherit; color: inherit; }
   position: sticky; top: 0; height: 100vh;
   display: flex; flex-direction: column; gap: 2rem;
 }
+/* botão de recolher o menu */
+.lateral { position: sticky; }
+.recolher {
+  position: absolute; bottom: 1.4rem; right: 0.9rem;
+  width: 2rem; height: 2rem; display: grid; place-items: center;
+  background: transparent; color: #a9bab2; border: 1px solid #3c5a52; border-radius: 4px; cursor: pointer;
+}
+.recolher:hover { color: #fff; background: var(--parede-claro); }
+.app { transition: grid-template-columns 0.2s ease; }
+.app-recolhida { grid-template-columns: 3.4rem 1fr; }
+.app-recolhida .lateral { padding: 1.2rem 0; }
+.app-recolhida .recolher { position: static; margin: 0 auto; }
+.app-recolhida .lateral > :not(.recolher) { display: none; }
 .marca-museu { display: flex; flex-direction: column; gap: 0.15rem; padding-left: 0.6rem; border-left: 3px solid var(--latao); }
 .marca-nome { font-family: var(--serifa); font-size: var(--t2); color: #fff; line-height: 1.1; }
 .marca-sub { font-size: var(--t-1); color: #a9bab2; }
@@ -62,7 +75,7 @@ button { font: inherit; color: inherit; }
 }
 .lateral nav a:hover { background: var(--parede-claro); color: #fff; }
 .lateral nav a[aria-current='page'] { background: var(--folha); color: var(--parede); font-weight: 600; }
-.lateral-rodape { margin-top: auto; font-size: var(--t-1); color: #8fa59b; }
+.lateral-rodape { padding-right: 2.6rem; margin-top: auto; font-size: var(--t-1); color: #8fa59b; }
 
 .conteudo { min-width: 0; padding: 2.4rem clamp(1.2rem, 4vw, 3.2rem) 4rem; max-width: 78rem; width: 100%; }
 .conteudo:focus { outline: none; }
@@ -350,9 +363,14 @@ button { font: inherit; color: inherit; }
 }
 @media (max-width: 760px) {
   .app { grid-template-columns: 1fr; }
-  .lateral { position: static; height: auto; padding: 1rem; gap: 1rem; }
+  .lateral { position: relative; height: auto; padding: 1rem; gap: 1rem; }
   .lateral nav ul { display: flex; flex-wrap: wrap; }
   .lateral-rodape { display: none; }
+  .recolher { top: 1rem; bottom: auto; right: 1rem; }
+  .app-recolhida { grid-template-columns: 1fr; }
+  .app-recolhida .lateral { padding: 0.8rem 1rem; }
+  .app-recolhida .lateral > .marca-museu { display: flex; }
+  .app-recolhida .recolher { position: absolute; top: 0.8rem; right: 1rem; }
   .faixa-legenda { grid-template-columns: repeat(2, auto); }
   .indicadores { grid-template-columns: 1fr; }
   .triggers { grid-template-columns: 1fr; }
