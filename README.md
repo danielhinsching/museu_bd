@@ -8,6 +8,7 @@ Supabase, que alimenta um site de visualização publicado na Vercel.
 | Pasta / arquivo | Conteúdo |
 |---|---|
 | `mysql/db_museu_mysql.sql` | Script original em MySQL/MariaDB (18 tabelas, 55 registros cada) |
+| `mysql/triggers_seminario2.sql` | Os 4 triggers do Seminário 2 (Restauro Automático) em MySQL |
 | `supabase/db_museu_postgres.sql` | Tudo em um arquivo só para colar no SQL Editor do Supabase |
 | `supabase/01_schema.sql` | Tipos, tabelas, chaves e restrições em PostgreSQL |
 | `supabase/02_dados.sql` | Os mesmos dados do script MySQL |
@@ -60,6 +61,8 @@ mesmo; as diferenças de sintaxe estão na tela "O banco de dados" e no começo 
 | `INT AUTO_INCREMENT` | `INT GENERATED ALWAYS AS IDENTITY` |
 | `ENUM(...)` dentro da coluna | `CREATE TYPE ... AS ENUM` |
 | `REGEXP` | operador `~` |
+| `CREATE TRIGGER ... BEGIN ... END` | função `plpgsql` + `CREATE TRIGGER ... EXECUTE FUNCTION` |
+| `SIGNAL SQLSTATE '45000'` | `RAISE EXCEPTION` |
 | 2 triggers com `SIGNAL SQLSTATE` para a regra XOR | um `CHECK` (o MariaDB não aceitava CHECK em coluna com FK `ON DELETE SET NULL`) |
 | `ativo` = `1` / `0` | `true` / `false` |
 | `CREATE SCHEMA db_museu; USE db_museu;` | schema `public` |
@@ -67,8 +70,11 @@ mesmo; as diferenças de sintaxe estão na tela "O banco de dados" e no começo 
 
 Além disso, a versão PostgreSQL ganhou:
 
-- **Baixa automática de estoque** (`trg_baixa_estoque_material`): registrar um uso de material numa restauração
-  desconta do estoque; apagar o uso devolve; sem saldo, o banco recusa.
+- **Os 4 triggers do Seminário 2** em `uso_material_restauracao`, com os mesmos nomes e mensagens da versão MySQL
+  (`mysql/triggers_seminario2.sql`): `trg_uso_bi_validar_estoque` (BEFORE INSERT, valida),
+  `trg_uso_ai_baixar_estoque` (AFTER INSERT, baixa), `trg_uso_au_ajustar_estoque` (AFTER UPDATE, ajusta pela
+  diferença) e `trg_uso_ad_repor_estoque` (AFTER DELETE, repõe). No PostgreSQL a exclusão em cascata também
+  dispara o trigger 4, ao contrário do MySQL.
 - **Views** (`vw_resumo`, `vw_estoque_materiais`, `vw_estoque_equipamentos`, `vw_obras`, `vw_exposicoes`,
   `vw_restauracoes`, `vw_alertas`) que concentram as consultas do site.
 - **Row Level Security**: a chave pública só lê, e não lê o CPF dos funcionários.

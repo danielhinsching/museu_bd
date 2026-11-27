@@ -49,12 +49,43 @@ SELECT titulo, tema, curador, salas, qtd_obras, qtd_equipamentos
 -- INSERT INTO restauracao (id_obra, id_funcionario, entidade_externa, data_inicio)
 -- VALUES (1, 1, 'Atelier X', CURRENT_DATE);
 
--- 8. Teste da baixa de estoque: o estoque do material 1 diminui 10 unidades
--- SELECT quantidade_estoque FROM material_insumo WHERE id_material = 1;
--- INSERT INTO uso_material_restauracao (id_restauracao, id_material, quantidade_utilizada)
--- VALUES (3, 1, 10);
--- SELECT quantidade_estoque FROM material_insumo WHERE id_material = 1;
+-- =====================================================================
+-- Roteiro dos 4 triggers (Seminario 2). Rodar um bloco por vez.
+-- Material 1 = "Adesivo Reversivel 001", estoque inicial 268.35
+-- =====================================================================
 
--- 9. Teste de estoque insuficiente: deve FALHAR (material 15 tem 9.47)
+-- 8. Estoque antes
+-- SELECT nome, quantidade_estoque FROM material_insumo WHERE id_material = 1;
+
+-- 9. Trigger 1 (BEFORE INSERT) rejeita: estoque insuficiente (material 15 tem 9.47)
 -- INSERT INTO uso_material_restauracao (id_restauracao, id_material, quantidade_utilizada)
 -- VALUES (3, 15, 100);
+
+-- 10. Trigger 1 rejeita: material inexistente
+-- INSERT INTO uso_material_restauracao (id_restauracao, id_material, quantidade_utilizada)
+-- VALUES (3, 999, 5);
+
+-- 11. Trigger 2 (AFTER INSERT) baixa 20: estoque vai para 248.35
+-- INSERT INTO uso_material_restauracao (id_restauracao, id_material, quantidade_utilizada)
+-- VALUES (3, 1, 20);
+-- SELECT quantidade_estoque FROM material_insumo WHERE id_material = 1;
+
+-- 12. Trigger 3 (AFTER UPDATE) de 20 para 35: diferenca +15, estoque 233.35
+-- UPDATE uso_material_restauracao SET quantidade_utilizada = 35
+--  WHERE id_restauracao = 3 AND id_material = 1;
+-- SELECT quantidade_estoque FROM material_insumo WHERE id_material = 1;
+
+-- 13. Trigger 3 rejeita: trocar o material do registro
+-- UPDATE uso_material_restauracao SET id_material = 2
+--  WHERE id_restauracao = 3 AND id_material = 1;
+
+-- 14. Trigger 4 (AFTER DELETE) devolve 35: estoque volta a 268.35
+-- DELETE FROM uso_material_restauracao WHERE id_restauracao = 3 AND id_material = 1;
+-- SELECT quantidade_estoque FROM material_insumo WHERE id_material = 1;
+
+-- 15. Diferenca em relacao ao MySQL: exclusao em cascata dispara o Trigger 4
+-- INSERT INTO uso_material_restauracao (id_restauracao, id_material, quantidade_utilizada)
+-- VALUES (3, 1, 20);                                   -- estoque 248.35
+-- DELETE FROM restauracao WHERE id_restauracao = 3;    -- cascata apaga o uso
+-- SELECT quantidade_estoque FROM material_insumo WHERE id_material = 1;  -- 268.35
+-- (Para desfazer tudo, rode db_museu_postgres.sql de novo.)

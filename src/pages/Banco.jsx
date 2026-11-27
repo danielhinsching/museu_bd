@@ -30,6 +30,21 @@ const ADAPTACOES = [
   ['ativo = 1 / 0', 'ativo = true / false', 'O Postgres não converte inteiro em boolean sozinho.'],
   ['CREATE SCHEMA db_museu; USE', 'schema public', 'O Supabase expõe o schema public para a API.'],
   ['DATETIME', 'TIMESTAMP', 'Tipo equivalente de data e hora.'],
+  ['CREATE TRIGGER ... BEGIN ... END', 'função plpgsql + CREATE TRIGGER ... EXECUTE FUNCTION', 'No Postgres o corpo do trigger fica numa função RETURNS trigger.'],
+  ["SIGNAL SQLSTATE '45000'", 'RAISE EXCEPTION', 'Forma de cancelar a operação com uma mensagem.'],
+  ['CONCAT(...) na mensagem', "RAISE EXCEPTION '... %', valor", 'Os valores entram no lugar de cada %.'],
+]
+
+// Seminário 2: os 4 triggers de Uso_Material_Restauracao, na ordem do ciclo de vida de um registro
+const TRIGGERS = [
+  ['trg_uso_bi_validar_estoque', 'BEFORE INSERT', 'NEW', 'Valida o consumo',
+    'Recusa quantidade zero ou negativa, material inexistente e consumo acima do estoque, antes de gravar a linha.'],
+  ['trg_uso_ai_baixar_estoque', 'AFTER INSERT', 'NEW', 'Baixa o estoque',
+    'Depois que o uso é gravado, desconta a quantidade do estoque em Material_Insumo.'],
+  ['trg_uso_au_ajustar_estoque', 'AFTER UPDATE', 'OLD e NEW', 'Ajusta pela diferença',
+    'Mudou a quantidade usada, o estoque acompanha a diferença (NEW − OLD). Trocar o material do registro não é permitido.'],
+  ['trg_uso_ad_repor_estoque', 'AFTER DELETE', 'OLD', 'Repõe o material',
+    'Excluir um uso devolve a quantidade ao estoque. No PostgreSQL isso vale também quando a restauração é apagada em cascata.'],
 ]
 
 export default function Banco() {
@@ -76,9 +91,8 @@ export default function Banco() {
             nunca os dois e nunca nenhum (<code>CHECK ck_restauracao_xor</code>).
           </li>
           <li>
-            <strong>Baixa automática de estoque.</strong> Registrar um uso em <code>uso_material_restauracao</code>{' '}
-            desconta do material; apagar o uso devolve; sem saldo, o banco recusa (
-            <code>trg_baixa_estoque_material</code>).
+            <strong>Estoque de materiais sempre certo.</strong> Os quatro triggers abaixo validam e atualizam o
+            estoque a cada inclusão, alteração e exclusão de consumo.
           </li>
           <li>
             <strong>Datas coerentes.</strong> Fim nunca antes do início em exposições, empréstimos, alocações e
@@ -92,6 +106,28 @@ export default function Banco() {
             leitura para a chave pública, e o CPF dos funcionários fora do alcance dela.
           </li>
         </ul>
+      </section>
+
+      <section className="bloco" aria-labelledby="t-triggers">
+        <h2 id="t-triggers">Restauro automático: os triggers do consumo de material</h2>
+        <p className="secundario bloco-intro">
+          Todos ficam em <code>uso_material_restauracao</code> e rodam uma vez por linha (FOR EACH ROW).
+        </p>
+        <ol className="triggers">
+          {TRIGGERS.map(([nome, momento, variaveis, titulo, texto]) => (
+            <li key={nome}>
+              <div className="trigger-momento">
+                <strong>{momento}</strong>
+                <span className="secundario">lê {variaveis}</span>
+              </div>
+              <div>
+                <h3>{titulo}</h3>
+                <code>{nome}</code>
+                <p>{texto}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="bloco" aria-labelledby="t-adapt">
